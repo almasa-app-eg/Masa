@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b3a5c">
+<title>الماسة - الشغلانات</title>
+<style>
+:root{--blue:#1b3a5c;--yellow:#f2b705;--bg:#f3f5f8;--line:#d9dee6;--ok:#1f8a4c;--warn:#c77d00;--bad:#c0392b;--txt:#1c2430}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
+header{background:var(--blue);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+header button{background:transparent;border:1px solid #ffffff66;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+#net{font-size:12px;padding:2px 8px;border-radius:10px;background:#1f8a4c}
+#net.off{background:#c77d00}
+main{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.job{display:block;cursor:pointer}
+.job .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+a.job{color:inherit;text-decoration:none}
+.job b{font-size:17px}
+.sub{color:#5b6675;font-size:14px;margin-top:4px}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;color:#fff;background:#8893a2}
+.chip.s-wip{background:var(--warn)}.chip.s-done{background:var(--ok)}.chip.s-redo{background:var(--bad)}
+.fab{position:fixed;bottom:18px;left:18px;background:var(--yellow);color:#1b1b1b;border:0;border-radius:28px;padding:14px 22px;font-size:17px;font-weight:700;box-shadow:0 3px 10px #0004}
+label{display:block;font-size:14px;color:#46515f;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:80px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:600;width:100%;margin-top:14px}
+.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
+h2{font-size:17px;margin:14px 0 8px}
+.stage{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stage:last-child{border-bottom:0}
+.stage span.n{flex:1}
+.stage button{border:0;border-radius:14px;padding:6px 12px;color:#fff;background:#8893a2;font-size:14px;min-width:84px}
+.stage button.s-wip{background:var(--warn)}.stage button.s-done{background:var(--ok)}.stage button.s-redo{background:var(--bad)}
+.kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border:0}
+.kv i{font-style:normal;color:#5b6675;min-width:110px}
+.kv span{flex:1;white-space:pre-wrap;word-break:break-word}
+.tools{display:flex;gap:8px}.tools input{flex:1}
+.empty{text-align:center;color:#6b7686;padding:40px 10px}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login h1{color:var(--blue);text-align:center}
+.link{background:none;border:0;color:var(--blue);text-decoration:underline;font-size:14px;margin-top:10px;width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ====== FIREBASE_CONFIG_START ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAhhR2OJL6vUYMe4dE-mhttwgxytXnHHDI",
+  authDomain: "almasa-do-it-better.firebaseapp.com",
+  projectId: "almasa-do-it-better",
+  storageBucket: "almasa-do-it-better.firebasestorage.app",
+  messagingSenderId: "491714378075",
+  appId: "1:491714378075:web:d92340f8a348eaeb73027e"
+};
+/* ====== FIREBASE_CONFIG_END ====== */
+
+const fapp = initializeApp(firebaseConfig);
+const auth = getAuth(fapp);
+const db = initializeFirestore(fapp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+if (window.__MASA_EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9199", { disableWarnings: true }); connectFirestoreEmulator(db, "127.0.0.1", 8085); }
+
+const STAGES = ["استلام الأمر","مراجعة الرسم والمواصفات","تجهيز الخامات / شراء","قص","خراطة","تفريز","لحام / تشكيل","تجميع","دهان","فحص جودة","تسليم"];
+const ST = { todo:"لم تبدأ", wip:"شغّالة", done:"منتهية", redo:"تحتاج إعادة" };
+const ORDER = ["todo","wip","done","redo"];
+
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const today = () => new Date().toISOString().slice(0,10);
+let user = null, jobs = [], unsub = null, filter = "", fromCache = false, online = navigator.onLine;
+
+function errMsg(e){
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "الإيميل أو كلمة السر غلط";
+  if (/too-many/.test(c)) return "محاولات كتير، جرب بعد شوية";
+  if (/network/.test(c)) return "مفيش اتصال بالنت";
+  if (/invalid-email/.test(c)) return "الإيميل مكتوب غلط";
+  if (/permission-denied/.test(c)) return "الحساب ده مش مسموح له يدخل البيانات";
+  return "حصل خطأ: " + (c || (e && e.message) || "");
+}
+
+function jobStatus(j){
+  const v = Object.values(j.st || {});
+  if (v.includes("redo")) return "redo";
+  const n = (j.stages || []).length;
+  if (n && v.filter(x => x === "done").length === n) return "done";
+  if (v.some(x => x === "wip" || x === "done")) return "wip";
+  return "todo";
+}
+
+/* ---------- screens ---------- */
+function shell(title, body, back){
+  $app.innerHTML = `<header>${back ? `<button id="back">رجوع</button>` : ""}<h1>${esc(title)}</h1><span id="net" class="${online ? "" : "off"}">${online ? "متصل" : "أوفلاين"}</span>${user ? `<button id="out">خروج</button>` : ""}</header><main>${body}</main>`;
+  const b = document.getElementById("back"); if (b) b.onclick = () => { location.hash = "#/"; };
+  const o = document.getElementById("out"); if (o) o.onclick = () => signOut(auth);
+}
+
+function loginScreen(msg){
+  $app.innerHTML = `<div class="login"><h1>الماسة - الشغلانات</h1><div class="card">
+  <label>الإيميل</label><input id="em" type="email" autocomplete="username" inputmode="email">
+  <label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="er">${esc(msg || "")}</div>
+  <button class="btn" id="go">دخول</button>
+  <button class="link" id="fg">نسيت كلمة السر</button></div></div>`;
+  const er = document.getElementById("er");
+  const go = async () => {
+    er.textContent = "";
+    try { await signInWithEmailAndPassword(auth, document.getElementById("em").value.trim(), document.getElementById("pw").value); }
+    catch (e) { er.textContent = errMsg(e); }
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("pw").onkeydown = e => { if (e.key === "Enter") go(); };
+  document.getElementById("fg").onclick = async () => {
+    const em = document.getElementById("em").value.trim();
+    if (!em) { er.textContent = "اكتب الإيميل الأول"; return; }
+    try { await sendPasswordResetEmail(auth, em); er.textContent = "اتبعت رابط تغيير كلمة السر على الإيميل"; } catch (e) { er.textContent = errMsg(e); }
+  };
+}
+
+function listScreen(){
+  const q = filter.trim().toLowerCase();
+  const rows = jobs.filter(j => !q || [j.no, j.customer, j.item, j.drawingRef, j.responsible].join(" ").toLowerCase().includes(q));
+  const html = rows.map(j => { const s = jobStatus(j); const done = Object.values(j.st||{}).filter(x=>x==="done").length;
+    return `<a class="card job" href="#/job/${j.id}"><div class="top"><b>${esc(j.no)} - ${esc(j.customer || "بدون عميل")}</b><span class="chip s-${s}">${ST[s]}</span></div>
+    <div class="sub">${esc(j.item || "")}${j.qty ? " (عدد " + esc(j.qty) + ")" : ""}</div>
+    <div class="sub">المراحل: ${done}/${(j.stages||[]).length}${j.dueDate ? " | التسليم: " + esc(j.dueDate) : ""}</div></a>`; }).join("");
+  shell("الشغلانات", `<div class="tools card"><input id="sr" placeholder="بحث بالرقم أو العميل أو الصنف" value="${esc(filter)}"></div>${html || `<div class="empty">مفيش شغلانات لسه. دوس "شغلانة جديدة".</div>`}<button class="fab" id="new">+ شغلانة جديدة</button>`);
+  const sr = document.getElementById("sr");
+  sr.oninput = () => { filter = sr.value; const p = sr.selectionStart; listScreen(); const n = document.getElementById("sr"); n.focus(); n.setSelectionRange(p, p); };
+  document.getElementById("new").onclick = () => { location.hash = "#/new"; };
+}
+
+const FIELDS = [["customer","العميل","text"],["phone","تليفون العميل","tel"],["item","الماكينة / القطعة","text"],["qty","العدد","number"],["drawingRef","رقم الرسم / المرجع","text"],["responsible","المسؤول","text"],["receivedAt","تاريخ الاستلام","date"],["dueDate","تاريخ التسليم المطلوب","date"]];
+
+function nextNo(){
+  /* unique even when two phones create jobs offline: date + random suffix. Editable before saving. */
+  const d = new Date(), y = String(d.getFullYear()).slice(2), m = String(d.getMonth()+1).padStart(2,"0"), dd = String(d.getDate()).padStart(2,"0");
+  const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
+  return "M" + y + m + dd + "-" + r;
+}
+
+function formScreen(job){
+  const j = job || { no: nextNo(), receivedAt: today() };
+  const f = FIELDS.map(([k,l,t]) => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(j[k])}">`).join("");
+  shell(job ? "تعديل الشغلانة" : "شغلانة جديدة", `<div class="card"><label>رقم الشغلانة</label><input id="f_no" value="${esc(j.no)}">${f}
+  <label>المطلوب (الوصف)</label><textarea id="f_description">${esc(j.description)}</textarea>
+  <label>الخامات (سطر لكل خامة)</label><textarea id="f_materials">${esc(j.materials)}</textarea>
+  <div class="err" id="er"></div><button class="btn" id="save">حفظ</button></div>`, true);
+  document.getElementById("save").onclick = async () => {
+    const er = document.getElementById("er"), btn = document.getElementById("save");
+    const data = { no: document.getElementById("f_no").value.trim(), description: document.getElementById("f_description").value, materials: document.getElementById("f_materials").value };
+    FIELDS.forEach(([k]) => data[k] = document.getElementById("f_" + k).value.trim());
+    if (!data.no) { er.textContent = "اكتب رقم الشغلانة"; return; }
+    if (!data.customer && !data.item) { er.textContent = "اكتب العميل أو الصنف على الأقل"; return; }
+    btn.disabled = true;
+    try {
+      if (job) { data.updatedAt = serverTimestamp(); data.updatedBy = user.email; const p = updateDoc(doc(db, "jobs", job.id), data); await Promise.race([p, new Promise(r => setTimeout(r, 1500))]); location.hash = "#/job/" + job.id; }
+      else { Object.assign(data, { stages: STAGES, st: {}, createdAt: serverTimestamp(), createdBy: user.email, updatedAt: serverTimestamp(), updatedBy: user.email });
+        const p = addDoc(collection(db, "jobs"), data); const ref = await Promise.race([p, new Promise(r => setTimeout(() => r(null), 1500))]); location.hash = ref ? "#/job/" + ref.id : "#/"; }
+    } catch (e) { er.textContent = errMsg(e); btn.disabled = false; }
+  };
+}
+
+function detailScreen(j){
+  const kv = [["رقم الشغلانة",j.no],...FIELDS.map(([k,l]) => [l,j[k]]),["المطلوب",j.description],["الخامات",j.materials]].filter(x => x[1]).map(([l,v]) => `<div class="kv"><i>${l}</i><span>${esc(v)}</span></div>`).join("");
+  const stages = (j.stages||[]).map((n,i) => { const s = (j.st||{})[i] || "todo"; return `<div class="stage"><span class="n">${i+1}. ${esc(n)}</span><button data-i="${i}" class="s-${s}">${ST[s]}</button></div>`; }).join("");
+  shell("شغلانة " + j.no, `<div class="card">${kv}</div><div class="card"><h2 style="margin-top:0">المراحل (دوس على الحالة عشان تغيرها)</h2>${stages}</div>
+  <button class="btn sec" id="edit">تعديل البيانات</button><div class="sub" style="margin-top:10px;text-align:center">آخر تعديل: ${esc(j.updatedBy || "")}</div>`, true);
+  document.getElementById("edit").onclick = () => { location.hash = "#/edit/" + j.id; };
+  document.querySelectorAll(".stage button").forEach(b => b.onclick = () => {
+    const i = b.dataset.i, cur = (j.st||{})[i] || "todo", nx = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    updateDoc(doc(db, "jobs", j.id), { ["st." + i]: nx, updatedAt: serverTimestamp(), updatedBy: user.email }).catch(e => alert(errMsg(e)));
+  });
+}
+
+/* ---------- routing & data ---------- */
+function render(){
+  if (!user) return;
+  const h = location.hash || "#/";
+  let m;
+  if (h === "#/new") return formScreen(null);
+  if ((m = h.match(/^#\/job\/(.+)$/))) { const j = jobs.find(x => x.id === m[1]); return j ? detailScreen(j) : shell("شغلانة", `<div class="empty">بيحمّل...</div>`, true); }
+  if ((m = h.match(/^#\/edit\/(.+)$/))) { const j = jobs.find(x => x.id === m[1]); return j ? formScreen(j) : shell("تعديل", `<div class="empty">بيحمّل...</div>`, true); }
+  listScreen();
+}
+window.addEventListener("hashchange", render);
+window.addEventListener("online", () => { online = true; if (user) render(); });
+window.addEventListener("offline", () => { online = false; if (user) render(); });
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  if (unsub) { unsub(); unsub = null; }
+  if (!u) { jobs = []; loginScreen(); return; }
+  shell("الشغلانات", `<div class="empty">بيحمّل...</div>`);
+  unsub = onSnapshot(query(collection(db, "jobs"), orderBy("createdAt", "desc")), { includeMetadataChanges: false }, snap => {
+    jobs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "sr") return; /* do not wipe a form being typed */
+    render();
+  }, e => { shell("الشغلانات", `<div class="card err">${esc(errMsg(e))}</div>`); });
+});
+</script>
+</body>
+</html>
