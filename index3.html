@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b3a5c">
+<title>الماسة - العمليات</title>
+<style>
+:root{--blue:#1b3a5c;--yellow:#f2b705;--bg:#f3f5f8;--line:#d9dee6;--ok:#1f8a4c;--warn:#c77d00;--bad:#c0392b;--txt:#1c2430}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px}
+header{background:var(--blue);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+header button{background:transparent;border:1px solid #ffffff66;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+#net{font-size:12px;padding:2px 8px;border-radius:10px;background:#1f8a4c}
+#net.off{background:#c77d00}
+main{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.job{display:block;cursor:pointer}
+.job .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+a.job{color:inherit;text-decoration:none}
+.job b{font-size:17px}
+.sub{color:#5b6675;font-size:14px;margin-top:4px}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;color:#fff;background:#8893a2}
+.chip.s-wip{background:var(--warn)}.chip.s-done{background:var(--ok)}.chip.s-redo{background:var(--bad)}
+.fab{position:fixed;bottom:18px;left:18px;background:var(--yellow);color:#1b1b1b;border:0;border-radius:28px;padding:14px 22px;font-size:17px;font-weight:700;box-shadow:0 3px 10px #0004}
+label{display:block;font-size:14px;color:#46515f;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:80px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:600;width:100%;margin-top:14px}
+.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
+h2{font-size:17px;margin:14px 0 8px}
+.stage{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stage:last-child{border-bottom:0}
+.stage span.n{flex:1}
+.stage button{border:0;border-radius:14px;padding:6px 12px;color:#fff;background:#8893a2;font-size:14px;min-width:84px}
+.stage button.s-wip{background:var(--warn)}.stage button.s-done{background:var(--ok)}.stage button.s-redo{background:var(--bad)}
+.sd{padding:8px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.sd label{margin:4px 0 2px;font-size:13px}.sd .full{grid-column:1/3}.sd input,.sd textarea{padding:8px;font-size:15px}.stage-wrap{border-bottom:1px solid var(--line)}.stage-wrap .stage{border:0}.stage span.n{cursor:pointer}.stage small{display:block;color:#5b6675;font-size:12px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eee}.thumbs .pdf{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--blue);background:#eef2f7}.thumbs figure{margin:0;text-align:center;font-size:11px;color:#5b6675;word-break:break-all}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:6px;padding:10px}
+#viewer{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}#viewer img{max-width:100%;max-height:82vh;object-fit:contain}#viewer .btn{width:auto;margin:8px}#viewer a.btn{text-decoration:none;display:inline-block}
+.kv{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border:0}
+.kv i{font-style:normal;color:#5b6675;min-width:110px}
+.kv span{flex:1;white-space:pre-wrap;word-break:break-word}
+.tools{display:flex;gap:8px}.tools input{flex:1}
+.empty{text-align:center;color:#6b7686;padding:40px 10px}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login h1{color:var(--blue);text-align:center}
+.link{background:none;border:0;color:var(--blue);text-decoration:underline;font-size:14px;margin-top:10px;width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, addDoc, updateDoc, onSnapshot, query, orderBy, where, writeBatch, getDoc, serverTimestamp, connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ====== FIREBASE_CONFIG_START ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAhhR2OJL6vUYMe4dE-mhttwgxytXnHHDI",
+  authDomain: "almasa-do-it-better.firebaseapp.com",
+  projectId: "almasa-do-it-better",
+  storageBucket: "almasa-do-it-better.firebasestorage.app",
+  messagingSenderId: "491714378075",
+  appId: "1:491714378075:web:d92340f8a348eaeb73027e"
+};
+/* ====== FIREBASE_CONFIG_END ====== */
+
+const fapp = initializeApp(firebaseConfig);
+const auth = getAuth(fapp);
+const db = initializeFirestore(fapp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+if (window.__MASA_EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9199", { disableWarnings: true }); connectFirestoreEmulator(db, "127.0.0.1", 8085); }
+
+const STAGES = ["استلام الأمر","مراجعة الرسم والمواصفات","تجهيز الخامات / شراء","قص","خراطة","تفريز","لحام / تشكيل","تجميع","دهان","فحص جودة","تسليم"];
+const ST = { todo:"لم تبدأ", wip:"شغّالة", done:"منتهية", redo:"تحتاج إعادة" };
+const ORDER = ["todo","wip","done","redo"];
+
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const today = () => new Date().toISOString().slice(0,10);
+let user = null, jobs = [], unsub = null, filter = "", fromCache = false, online = navigator.onLine;
+
+function errMsg(e){
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "الإيميل أو كلمة السر غلط";
+  if (/too-many/.test(c)) return "محاولات كتير، جرب بعد شوية";
+  if (/network/.test(c)) return "مفيش اتصال بالنت";
+  if (/invalid-email/.test(c)) return "الإيميل مكتوب غلط";
+  if (/permission-denied/.test(c)) return "الحساب ده مش مسموح له يدخل البيانات";
+  return "حصل خطأ: " + (c || (e && e.message) || "");
+}
+
+function jobStatus(j){
+  const v = Object.values(j.st || {});
+  if (v.includes("redo")) return "redo";
+  const n = (j.stages || []).length;
+  if (n && v.filter(x => x === "done").length === n) return "done";
+  if (v.some(x => x === "wip" || x === "done")) return "wip";
+  return "todo";
+}
+
+/* ---------- screens ---------- */
+function shell(title, body, back){
+  $app.innerHTML = `<header>${back ? `<button id="back">رجوع</button>` : ""}<h1>${esc(title)}</h1><span id="net" class="${online ? "" : "off"}">${online ? "متصل" : "أوفلاين"}</span>${user ? `<button id="out">خروج</button>` : ""}</header><main>${body}</main>`;
+  const b = document.getElementById("back"); if (b) b.onclick = () => { location.hash = "#/"; };
+  const o = document.getElementById("out"); if (o) o.onclick = () => signOut(auth);
+}
+
+function loginScreen(msg){
+  $app.innerHTML = `<div class="login"><h1>الماسة - العمليات</h1><div class="card">
+  <label>الإيميل</label><input id="em" type="email" autocomplete="username" inputmode="email">
+  <label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="er">${esc(msg || "")}</div>
+  <button class="btn" id="go">دخول</button>
+  <button class="link" id="fg">نسيت كلمة السر</button></div></div>`;
+  const er = document.getElementById("er");
+  const go = async () => {
+    er.textContent = "";
+    try { await signInWithEmailAndPassword(auth, document.getElementById("em").value.trim(), document.getElementById("pw").value); }
+    catch (e) { er.textContent = errMsg(e); }
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("pw").onkeydown = e => { if (e.key === "Enter") go(); };
+  document.getElementById("fg").onclick = async () => {
+    const em = document.getElementById("em").value.trim();
+    if (!em) { er.textContent = "اكتب الإيميل الأول"; return; }
+    try { await sendPasswordResetEmail(auth, em); er.textContent = "اتبعت رابط تغيير كلمة السر على الإيميل"; } catch (e) { er.textContent = errMsg(e); }
+  };
+}
+
+function listScreen(){
+  const q = filter.trim().toLowerCase();
+  const rows = jobs.filter(j => !q || [j.no, j.customer, j.item, j.drawingRef, j.responsible].join(" ").toLowerCase().includes(q));
+  const html = rows.map(j => { const s = jobStatus(j); const done = Object.values(j.st||{}).filter(x=>x==="done").length;
+    return `<a class="card job" href="#/job/${j.id}"><div class="top"><b>${esc(j.no)} - ${esc(j.customer || "بدون عميل")}</b><span class="chip s-${s}">${ST[s]}</span></div>
+    <div class="sub">${esc(j.item || "")}${j.qty ? " (عدد " + esc(j.qty) + ")" : ""}</div>
+    <div class="sub">المراحل: ${done}/${(j.stages||[]).length}${j.dueDate ? " | التسليم: " + esc(j.dueDate) : ""}</div></a>`; }).join("");
+  shell("العمليات", `<div class="tools card"><input id="sr" placeholder="بحث بالرقم أو العميل أو الصنف" value="${esc(filter)}"></div>${html || `<div class="empty">مفيش عمليات لسه. دوس "عملية جديدة".</div>`}<button class="fab" id="new">+ عملية جديدة</button>`);
+  const sr = document.getElementById("sr");
+  sr.oninput = () => { filter = sr.value; const p = sr.selectionStart; listScreen(); const n = document.getElementById("sr"); n.focus(); n.setSelectionRange(p, p); };
+  document.getElementById("new").onclick = () => { location.hash = "#/new"; };
+}
+
+const FIELDS = [["customer","العميل","text"],["phone","تليفون العميل","tel"],["item","الماكينة / القطعة","text"],["qty","العدد","number"],["drawingRef","رقم الرسم / المرجع","text"],["responsible","المسؤول","text"],["receivedAt","تاريخ الاستلام","date"],["dueDate","تاريخ التسليم المطلوب","date"],["deliveredAt","تاريخ التسليم الفعلي","date"]];
+const DFIELDS = [["checkedBy","اللي فحص","text"],["inspectionDate","تاريخ الفحص","date"],["receiver","المستلم","text"]];
+const SFIELDS = [["resp","العامل / المسؤول","text"],["start","بداية","date"],["end","نهاية","date"],["hrs","ساعات التشغيل","number"],["done","الكمية المنفذة","number"],["rej","كمية مرفوضة / إعادة","number"]];
+
+function nextNo(){
+  /* unique even when two phones create jobs offline: date + random suffix. Editable before saving. */
+  const d = new Date(), y = String(d.getFullYear()).slice(2), m = String(d.getMonth()+1).padStart(2,"0"), dd = String(d.getDate()).padStart(2,"0");
+  const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
+  return "M" + y + m + dd + "-" + r;
+}
+
+function formScreen(job){
+  const j = job || { no: nextNo(), receivedAt: today() };
+  const f = FIELDS.map(([k,l,t]) => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(j[k])}">`).join("");
+  shell(job ? "تعديل العملية" : "عملية جديدة", `<div class="card"><label>رقم العملية</label><input id="f_no" value="${esc(j.no)}">${f}
+  <label>المطلوب (الوصف)</label><textarea id="f_description">${esc(j.description)}</textarea>
+  <label>الأبعاد والمسموحات (من الرسم)</label><textarea id="f_dims">${esc(j.dims)}</textarea>
+  <label>الخامات (سطر لكل خامة: الاسم - الكمية - رقم إذن الصرف)</label><textarea id="f_materials">${esc(j.materials)}</textarea>
+  <h2>التسليم والفحص</h2>${DFIELDS.map(([k,l,t]) => `<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(j[k])}">`).join("")}
+  <label>ملاحظات الإعادة / التشطيب</label><textarea id="f_reworkNotes">${esc(j.reworkNotes)}</textarea>
+  <div class="err" id="er"></div><button class="btn" id="save">حفظ</button></div>`, true);
+  document.getElementById("save").onclick = async () => {
+    const er = document.getElementById("er"), btn = document.getElementById("save");
+    const data = { no: document.getElementById("f_no").value.trim(), description: document.getElementById("f_description").value, materials: document.getElementById("f_materials").value, dims: document.getElementById("f_dims").value, reworkNotes: document.getElementById("f_reworkNotes").value };
+    [...FIELDS, ...DFIELDS].forEach(([k]) => data[k] = document.getElementById("f_" + k).value.trim());
+    if (!data.no) { er.textContent = "اكتب رقم العملية"; return; }
+    if (!data.customer && !data.item) { er.textContent = "اكتب العميل أو الصنف على الأقل"; return; }
+    btn.disabled = true;
+    try {
+      if (job) { data.updatedAt = serverTimestamp(); data.updatedBy = user.email; const p = updateDoc(doc(db, "jobs", job.id), data); await Promise.race([p, new Promise(r => setTimeout(r, 1500))]); location.hash = "#/job/" + job.id; }
+      else { Object.assign(data, { stages: STAGES, st: {}, createdAt: serverTimestamp(), createdBy: user.email, updatedAt: serverTimestamp(), updatedBy: user.email });
+        const p = addDoc(collection(db, "jobs"), data); const ref = await Promise.race([p, new Promise(r => setTimeout(() => r(null), 1500))]); location.hash = ref ? "#/job/" + ref.id : "#/"; }
+    } catch (e) { er.textContent = errMsg(e); btn.disabled = false; }
+  };
+}
+
+function detailScreen(j){
+  const kv = [["رقم العملية",j.no],...FIELDS.map(([k,l]) => [l,j[k]]),["المطلوب",j.description],["الأبعاد والمسموحات",j.dims],["الخامات",j.materials],...DFIELDS.map(([k,l]) => [l,j[k]]),["ملاحظات الإعادة",j.reworkNotes]].filter(x => x[1]).map(([l,v]) => `<div class="kv"><i>${l}</i><span>${esc(v)}</span></div>`).join("");
+  const stages = (j.stages||[]).map((n,i) => { const s = (j.st||{})[i] || "todo", d = (j.sd||{})[i] || {};
+    const sum = [d.resp, d.start, d.end].filter(Boolean).join(" | ");
+    return `<div class="stage-wrap"><div class="stage"><span class="n" data-t="${i}">${i+1}. ${esc(n)}${sum ? `<small>${esc(sum)}</small>` : ""}</span><button data-i="${i}" class="s-${s}">${ST[s]}</button></div>
+    <div class="sd hidden" id="sd${i}">${SFIELDS.map(([k,l,t]) => `<div><label>${l}</label><input data-sd="${i}" data-k="${k}" type="${t}" value="${esc(d[k])}"></div>`).join("")}<div class="full"><label>ملاحظات المرحلة</label><textarea data-sd="${i}" data-k="notes">${esc(d.notes)}</textarea></div></div></div>`; }).join("");
+  shell("عملية " + j.no, `<div class="card">${kv}</div><div class="card"><h2 style="margin-top:0">المراحل (دوس على الحالة تغيرها، ودوس على اسم المرحلة تكتب تفاصيلها)</h2>${stages}</div>
+  <div class="card"><h2 style="margin-top:0">الرسومات والصور</h2><div class="two"><button class="btn" id="cam" type="button">تصوير</button><button class="btn sec" id="pick" type="button">من المعرض / ملف PDF</button></div><input type="file" id="fcam" accept="image/*" capture="environment" class="hidden"><input type="file" id="fpick" accept="image/*,application/pdf" multiple class="hidden"><div class="err" id="fer"></div><div id="files"></div></div>
+  <button class="btn sec" id="edit">تعديل البيانات</button><div class="sub" style="margin-top:10px;text-align:center">آخر تعديل: ${esc(j.updatedBy || "")}</div>`, true);
+  ensureFilesSub(j.id); renderFiles(j.id);
+  document.getElementById("cam").onclick = () => document.getElementById("fcam").click();
+  document.getElementById("pick").onclick = () => document.getElementById("fpick").click();
+  for (const id of ["fcam","fpick"]) document.getElementById(id).onchange = async e => { const fl = [...e.target.files]; e.target.value = ""; for (const f of fl) await attach(j.id, f); };
+  document.getElementById("edit").onclick = () => { location.hash = "#/edit/" + j.id; };
+  document.querySelectorAll(".stage .n").forEach(n => n.onclick = () => document.getElementById("sd" + n.dataset.t).classList.toggle("hidden"));
+  document.querySelectorAll("[data-sd]").forEach(el => el.onchange = () => {
+    updateDoc(doc(db, "jobs", j.id), { ["sd." + el.dataset.sd + "." + el.dataset.k]: el.value.trim(), updatedAt: serverTimestamp(), updatedBy: user.email }).catch(e => alert(errMsg(e)));
+  });
+  document.querySelectorAll(".stage button").forEach(b => b.onclick = () => {
+    const i = b.dataset.i, cur = (j.st||{})[i] || "todo", nx = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    updateDoc(doc(db, "jobs", j.id), { ["st." + i]: nx, updatedAt: serverTimestamp(), updatedBy: user.email }).catch(e => alert(errMsg(e)));
+  });
+}
+
+/* ---------- attachments (stored in Firestore: small meta+thumbnail doc, and a separate data doc) ---------- */
+let files = [], filesJob = null, filesUnsub = null;
+const MAX_DATA = 900000, MAX_PDF = 3000000, CHUNK = 700000;
+function ensureFilesSub(jobId){
+  if (filesJob === jobId && filesUnsub) return;
+  stopFilesSub(); filesJob = jobId; files = [];
+  filesUnsub = onSnapshot(query(collection(db, "jobFiles"), where("jobId", "==", jobId)), snap => {
+    files = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).sort((a,b) => (a.createdAt?.seconds||0) - (b.createdAt?.seconds||0));
+    renderFiles(jobId);
+  }, e => { const er = document.getElementById("fer"); if (er) er.textContent = errMsg(e); });
+}
+function stopFilesSub(){ if (filesUnsub) filesUnsub(); filesUnsub = null; filesJob = null; files = []; }
+function renderFiles(jobId){
+  const el = document.getElementById("files"); if (!el || filesJob !== jobId) return;
+  el.innerHTML = files.length ? `<div class="thumbs">${files.map(f => `<figure data-f="${f.id}">${f.type === "application/pdf" ? `<div class="pdf">PDF</div>` : `<img src="${f.thumb}" alt="">`}<span>${esc(f.name)}</span></figure>`).join("")}</div>` : `<div class="sub">مفيش مرفقات لسه.</div>`;
+  el.querySelectorAll("figure").forEach(fg => fg.onclick = () => openFile(files.find(x => x.id === fg.dataset.f)));
+}
+function loadImg(file){ return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("bad image")); }; im.src = u; }); }
+function toJpeg(im, maxDim, q){ const k = Math.min(1, maxDim / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); }
+function readDataUrl(f){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(f); }); }
+async function attach(jobId, file){
+  const er = document.getElementById("fer"); if (er) er.textContent = "بيجهز " + file.name + "...";
+  try {
+    let data, thumb = "", type;
+    if (file.type === "application/pdf") {
+      if (file.size > MAX_PDF) throw new Error("big");
+      data = await readDataUrl(file); type = "application/pdf";
+    } else if (file.type.startsWith("image/")) {
+      const im = await loadImg(file); let dim = 1600, q = 0.72; data = toJpeg(im, dim, q);
+      while (data.length > MAX_DATA && dim > 500) { dim = Math.round(dim * 0.8); q = Math.max(0.5, q - 0.04); data = toJpeg(im, dim, q); }
+      if (data.length > MAX_DATA) throw new Error("big");
+      thumb = toJpeg(im, 220, 0.6); type = "image/jpeg";
+    } else throw new Error("type");
+    const id = doc(collection(db, "jobFiles")).id, b = writeBatch(db);
+    const n = Math.ceil(data.length / CHUNK);
+    for (let i = 0; i < n; i++) b.set(doc(db, "jobFileData", id + "_" + i), { jobId, fileId: id, i, n, data: data.slice(i * CHUNK, (i + 1) * CHUNK) });
+    b.set(doc(db, "jobFiles", id), { jobId, name: (file.name || "صورة").slice(0, 80), type, size: data.length, n, thumb, createdAt: serverTimestamp(), createdBy: user.email });
+    const p = b.commit(); await Promise.race([p, new Promise(r => setTimeout(r, 2500 + n * 800))]);
+    p.catch(e => { const x = document.getElementById("fer"); if (x) x.textContent = errMsg(e); });
+    if (er) er.textContent = "";
+  } catch (e) {
+    if (er) er.textContent = e.message === "big" ? "الملف كبير. الحد الأقصى للـ PDF حوالي 3 ميجا. صدّر الرسم PDF بحجم أصغر من AutoCAD (قلل الجودة أو اطبع الصفحة اللازمة بس) أو ابعت صورة منه." : e.message === "type" ? "النوع ده مش مدعوم. استخدم صورة أو PDF." : errMsg(e);
+  }
+}
+async function openFile(f){
+  const v = document.createElement("div"); v.id = "viewer"; v.innerHTML = `<div style="color:#fff">بيحمّل...</div>`; document.body.appendChild(v);
+  const close = () => v.remove();
+  try {
+    const parts = await Promise.all(Array.from({ length: f.n || 1 }, (_, i) => getDoc(doc(db, "jobFileData", f.id + "_" + i))));
+    if (parts.some(d => !d.exists())) throw new Error("مش لاقي الملف كله (ممكن لسه بيترفع، جرب بعد شوية)");
+    const data = parts.map(d => d.data().data).join("");
+    if (f.type === "application/pdf") { const bin = atob(data.split(",")[1]), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); const url = URL.createObjectURL(new Blob([arr], { type: "application/pdf" })); v.innerHTML = `<a class="btn" href="${url}" target="_blank" rel="noopener">فتح الـ PDF</a><button class="btn sec" id="vx">إغلاق</button>`; }
+    else v.innerHTML = `<img src="${data}" alt=""><button class="btn sec" id="vx">إغلاق</button>`;
+    document.getElementById("vx").onclick = close;
+  } catch (e) { v.innerHTML = `<div style="color:#fff;margin:10px">${esc(e.message || errMsg(e))}</div><button class="btn sec" id="vx">إغلاق</button>`; document.getElementById("vx").onclick = close; }
+}
+
+/* ---------- routing & data ---------- */
+function render(){
+  if (!user) return;
+  const h = location.hash || "#/";
+  let m;
+  if (!/^#\/job\//.test(h)) stopFilesSub();
+  if (h === "#/new") return formScreen(null);
+  if ((m = h.match(/^#\/job\/(.+)$/))) { const j = jobs.find(x => x.id === m[1]); return j ? detailScreen(j) : shell("عملية", `<div class="empty">بيحمّل...</div>`, true); }
+  if ((m = h.match(/^#\/edit\/(.+)$/))) { const j = jobs.find(x => x.id === m[1]); return j ? formScreen(j) : shell("تعديل", `<div class="empty">بيحمّل...</div>`, true); }
+  listScreen();
+}
+window.addEventListener("hashchange", render);
+window.addEventListener("online", () => { online = true; if (user) render(); });
+window.addEventListener("offline", () => { online = false; if (user) render(); });
+
+onAuthStateChanged(auth, u => {
+  user = u;
+  if (unsub) { unsub(); unsub = null; }
+  if (!u) { jobs = []; stopFilesSub(); loginScreen(); return; }
+  shell("العمليات", `<div class="empty">بيحمّل...</div>`);
+  unsub = onSnapshot(query(collection(db, "jobs"), orderBy("createdAt", "desc")), { includeMetadataChanges: false }, snap => {
+    jobs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== "sr") return; /* do not wipe a form being typed */
+    render();
+  }, e => { shell("العمليات", `<div class="card err">${esc(errMsg(e))}</div>`); });
+});
+</script>
+</body>
+</html>
